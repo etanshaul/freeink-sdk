@@ -1242,11 +1242,13 @@ constexpr BoardProfile XTEINK_X4_PRO = {
     // lightColdValue/lightCT/lightBri/lightOn). Recovered from the OEM LEDC init (IROM
     // 0x420a2130 → helper 0x420a20c0): two channels — GPIO8 on LEDC ch4 and GPIO9 on ch5 —
     // both at 10 kHz / 10-bit, active-HIGH (init drives the pin LOW = off, brightness raises
-    // duty). The SDK's FrontlightConfig models ONE channel, so this carries GPIO8 as the
+    // duty). CrossPoint uses 12-bit resolution at the same 10 kHz to expose two additional
+    // sub-0.1% steps while preserving the OEM waveform for all existing levels. The SDK's
+    // FrontlightConfig models ONE channel, so this carries GPIO8 as the
     // primary brightness pin, GPIO9 as the warm channel — FrontlightManager mixes them for
     // color-temperature control. Which of GPIO8/GPIO9 is physically warm vs cold is not yet
     // known; if reversed, the CT direction just inverts (user-flippable).
-    {8, 10000, 10, true, 9},
+    {8, 10000, 12, true, 9},
     NO_AUDIO,
     NO_LEDS,
     NO_FLIP,  // panel mount transform pending hardware; native SSD1677 scan is 800x480 landscape

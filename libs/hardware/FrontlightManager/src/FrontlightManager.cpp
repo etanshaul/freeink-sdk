@@ -65,6 +65,16 @@ void FrontlightManager::begin() {
   }
   if (fl.gpio == BoardConfig::PIN_UNASSIGNED) return;
 
+#if defined(ARDUINO) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  // Arduino-ESP32 3.x defaults the S3 LEDC peripheral to its 40 MHz crystal,
+  // which cannot quite provide 10 kHz at 12-bit resolution. The X4 Pro has no
+  // other LEDC peripheral, so select the supported 80 MHz APB source before
+  // attaching either frontlight channel and retain the OEM 10 kHz frequency.
+  if (BoardConfig::isX4Pro() && ledcGetClockSource() != LEDC_USE_APB_CLK &&
+      !ledcSetClockSource(LEDC_USE_APB_CLK))
+    return;
+#endif
+
   attachChannel(fl.gpio, LEDC_CH_COOL, fl.pwmFrequency, fl.pwmResolutionBits);
   if (fl.gpioWarm != BoardConfig::PIN_UNASSIGNED) {
     attachChannel(fl.gpioWarm, LEDC_CH_WARM, fl.pwmFrequency, fl.pwmResolutionBits);
